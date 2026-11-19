@@ -6,6 +6,7 @@ export type MenuItem = {
   slug: string;
   fallback?: string;
   featured?: boolean;
+  icon?: "water" | "cola";
 };
 
 export type Category = {
@@ -120,10 +121,10 @@ export const categories: Category[] = [
     title: "Water & Soft Drinks",
     amharic: "ውሃ እና ለስላሳ",
     items: [
-      item("ውሃ 1 ሊትር", 60, "water-01", images.water),
-      item("ውሃ ½ ሊትር", 50, "water-02", images.water),
-      item("ውሃ 2 ሊትር", 80, "water-03", images.water),
-      item("ለስላሳ", 60, "water-04", images.water),
+      { ...item("ውሃ 1 ሊትር", 60, "water-01", images.water), icon: "water" },
+      { ...item("ውሃ ½ ሊትር", 50, "water-02", images.water), icon: "water" },
+      { ...item("ውሃ 2 ሊትር", 80, "water-03", images.water), icon: "water" },
+      { ...item("ለስላሳ", 60, "water-04", images.water), icon: "cola" },
     ],
   },
 ];

@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { categories, images, type CategoryId, type MenuItem } from "./menu";
 import Icon8 from "./components/Icon8";
+import DrinkIcon from "./components/DrinkIcon";
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -21,6 +22,14 @@ function Price({ value }: { value: number }) {
 function ProductImage({ item, eager = false }: { item: MenuItem; eager?: boolean }) {
   const [source, setSource] = useState(`/images/${item.slug}.jpg`);
   const [failed, setFailed] = useState(false);
+
+  if (item.icon) {
+    return (
+      <div className={`product-image is-icon is-icon-${item.icon}`}>
+        <DrinkIcon kind={item.icon} />
+      </div>
+    );
+  }
 
   return (
     <div className={`product-image ${failed ? "is-placeholder" : ""}`}>
@@ -194,6 +203,10 @@ function Home({ onExplore }: { onExplore: (category: CategoryId) => void }) {
             <span>
               <strong>Water &amp; Soft Drinks</strong>
               <span className="am">ውሃ እና ለስላሳ</span>
+            </span>
+            <span className="water-icons" aria-hidden="true">
+              <DrinkIcon kind="water" />
+              <DrinkIcon kind="cola" />
             </span>
             <span className="water-count">
               4 items <i aria-hidden="true">→</i>
