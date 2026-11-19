@@ -1,0 +1,33 @@
+{
+  "name": "ATI Coffee",
+  "short_name": "ATI Coffee",
+  "description": "Authentic Ethiopian coffee house honoring the Ethiopian coffee ceremony, located in Addis Ababa.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1A1A1A",
+  "theme_color": "#E5A850",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon-48.png",
+      "sizes": "48x48",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "48x48",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["food", "lifestyle"],
+  "lang": "en",
+  "dir": "ltr"
+}
