@@ -18,7 +18,7 @@ export type Category = {
 
 export const images = {
   logo: "/assets/3800d.png",
-  hero: "/assets/7a555.png",
+  hero: "/assets/5034f.png",
   hot: "/assets/3.jpg",
   cold: "/assets/4.jpg",
   breakfast: "/assets/1.jpg",
