@@ -23,8 +23,8 @@
 
 html {
   background: var(--bg);
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -47,6 +47,11 @@ button {
   background: transparent;
   font: inherit;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 img {
@@ -54,6 +59,9 @@ img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .am {
@@ -130,11 +138,6 @@ img {
   transition:
     border-color 200ms ease,
     background 200ms ease;
-}
-
-.nav-pill:hover {
-  border-color: var(--line-strong);
-  background: var(--surface-high);
 }
 
 .nav-pill-arrow {
@@ -321,11 +324,6 @@ img {
     filter 600ms ease;
 }
 
-.category-tile:hover img {
-  transform: scale(1.045);
-  filter: saturate(1.08);
-}
-
 .tile-count {
   position: absolute;
   z-index: 2;
@@ -442,6 +440,7 @@ img {
   align-items: center;
   padding: 0 max(16px, calc((100vw - 1180px) / 2));
   scrollbar-width: none;
+  overscroll-behavior-x: contain;
 }
 
 .category-rail-inner::-webkit-scrollbar {
@@ -548,11 +547,6 @@ img {
   text-align: left;
 }
 
-.product-card:hover,
-.featured-card:hover {
-  border-color: var(--line-strong);
-}
-
 .product-image {
   position: relative;
   aspect-ratio: 4 / 3;
@@ -577,11 +571,6 @@ img {
   position: relative;
   z-index: 1;
   transition: transform 700ms cubic-bezier(0.2, 0.75, 0.25, 1);
-}
-
-.product-card:hover .product-image img,
-.featured-card:hover .product-image img {
-  transform: scale(1.055);
 }
 
 .product-meta {
@@ -756,6 +745,7 @@ footer {
   width: 100%;
   height: 100%;
   background: rgba(5, 3, 2, 0.82);
+  touch-action: none;
   backdrop-filter: blur(6px);
 }
 
@@ -765,6 +755,7 @@ footer {
   width: min(100%, 600px);
   max-height: 92svh;
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 14px 18px calc(28px + env(safe-area-inset-bottom));
   border: 1px solid var(--line-strong);
   border-bottom: 0;
@@ -1232,5 +1223,38 @@ footer {
   }
   50% {
     background: var(--gold);
+  }
+}
+
+/* touch-fix-v1 ------------------------------------------------------- */
+
+/* Hover effects only for devices that can really hover. */
+@media (hover: hover) and (pointer: fine) {
+  .nav-pill:hover {
+    border-color: var(--line-strong);
+    background: var(--surface-high);
+  }
+
+  .category-tile:hover img {
+    transform: scale(1.045);
+    filter: saturate(1.08);
+  }
+
+  .product-card:hover,
+  .featured-card:hover {
+    border-color: var(--line-strong);
+  }
+
+  .product-card:hover .product-image img,
+  .featured-card:hover .product-image img {
+    transform: scale(1.055);
+  }
+}
+
+/* On touch, wait a beat before the press-shrink. Starting a scroll with your
+   thumb on a card used to make it flinch every time. */
+@media (hover: none) {
+  .tactile:active {
+    transition-delay: 120ms, 0s, 0s;
   }
 }

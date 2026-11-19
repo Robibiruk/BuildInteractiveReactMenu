@@ -5,6 +5,7 @@ import { categories, images, type CategoryId, type MenuItem } from "./menu";
 import Icon8 from "./components/Icon8";
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 type View = "home" | "menu";
 
@@ -299,7 +300,7 @@ function Menu({
       }
 
       requestAnimationFrame(() => {
-        document.getElementById(initialCategory)?.scrollIntoView({ block: "start" });
+        document.getElementById(initialCategory)?.scrollIntoView({ block: "start", behavior: "instant" });
         ScrollTrigger.refresh();
       });
     }, root);
@@ -308,8 +309,15 @@ function Menu({
   }, [initialCategory]);
 
   useEffect(() => {
-    const button = rail.current?.querySelector<HTMLButtonElement>(`[data-category="${active}"]`);
-    button?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    const container = rail.current;
+    const button = container?.querySelector<HTMLButtonElement>(`[data-category="${active}"]`);
+    if (!container || !button) return;
+    const c = container.getBoundingClientRect();
+    const b = button.getBoundingClientRect();
+    container.scrollTo({
+      left: container.scrollLeft + (b.left - c.left) - (c.width - b.width) / 2,
+      behavior: "smooth",
+    });
   }, [active]);
 
   return (
@@ -413,7 +421,7 @@ function ProductModal({ item, onClose }: { item: MenuItem; onClose: () => void }
     }, root);
 
     document.body.classList.add("modal-open");
-    closeButton.current?.focus();
+    closeButton.current?.focus({ preventScroll: true });
     const onKeyDown = (event: KeyboardEvent) => event.key === "Escape" && close();
     window.addEventListener("keydown", onKeyDown);
 
@@ -424,8 +432,10 @@ function ProductModal({ item, onClose }: { item: MenuItem; onClose: () => void }
     };
   }, []);
 
+  const closing = useRef(false);
   const close = () => {
-    if (!root.current) return;
+    if (!root.current || closing.current) return;
+    closing.current = true;
     gsap
       .timeline({ onComplete: onClose })
       .to(".product-modal", { yPercent: 100, duration: 0.48, ease: "power3.in" })
@@ -481,12 +491,12 @@ export default function App() {
       if (nextView === "menu") {
         const target = document.getElementById(category);
         if (target) {
-          target.scrollIntoView({ block: "start" });
+          target.scrollIntoView({ block: "start", behavior: "instant" });
         } else {
-          window.scrollTo(0, 0);
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         }
       } else {
-        window.scrollTo(0, 0);
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       }
     });
   };
