@@ -1,0 +1,10 @@
+{
+  "description": "An interactive digital coffee menu showcasing premium espresso offerings with cinematic animations, smooth scroll-triggered reveals, and immersive product details. Designed for coffee enthusiasts seeking an elevated browsing experience that combines luxury editorial storytelling with responsive mobile-first navigation.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
