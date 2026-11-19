@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { categories, images, type CategoryId, type MenuItem } from "./menu";
+import Icon8 from "./components/Icon8";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -468,82 +469,25 @@ export default function App() {
     validCategory ? initialHash : "hot",
   );
   const [selected, setSelected] = useState<MenuItem | null>(null);
-  const curtain = useRef<HTMLDivElement>(null);
-  const transitionRunning = useRef(false);
-  const transitionTimer = useRef<number | null>(null);
-  const transitionSafetyTimer = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (transitionTimer.current) window.clearTimeout(transitionTimer.current);
-      if (transitionSafetyTimer.current) window.clearTimeout(transitionSafetyTimer.current);
-    };
-  }, []);
 
   const navigate = (nextView: View, category: CategoryId = "hot") => {
-    if (transitionRunning.current || (nextView === view && nextView === "home")) return;
-    if (nextView === view && nextView === "menu") {
-      document.getElementById(category)?.scrollIntoView({ behavior: "smooth" });
-      return;
-    }
+    if (nextView === view && nextView === "home") return;
 
-    transitionRunning.current = true;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const movementDuration = reduced ? 0.01 : 0.38;
-    const loaderHoldDuration = 1000;
-    const curtainElement = curtain.current;
+    setInitialCategory(category);
+    setView(nextView);
+    window.history.replaceState(null, "", nextView === "menu" ? `#${category}` : "#home");
 
-    if (!curtainElement) {
-      setInitialCategory(category);
-      setView(nextView);
-      transitionRunning.current = false;
-      return;
-    }
-
-    const finishTransition = () => {
-      if (transitionTimer.current) {
-        window.clearTimeout(transitionTimer.current);
-        transitionTimer.current = null;
-      }
-      if (transitionSafetyTimer.current) {
-        window.clearTimeout(transitionSafetyTimer.current);
-        transitionSafetyTimer.current = null;
-      }
-      gsap.killTweensOf(curtainElement);
-      gsap.set(curtainElement, { xPercent: 102 });
-      transitionRunning.current = false;
-    };
-
-    gsap.killTweensOf(curtainElement);
-    gsap.set(curtainElement, { xPercent: -102 });
-
-    // This independent timeout guarantees the curtain can never strand the interface.
-    transitionSafetyTimer.current = window.setTimeout(
-      finishTransition,
-      loaderHoldDuration + movementDuration * 2000 + 750,
-    );
-
-    gsap.to(curtainElement, {
-      xPercent: 0,
-      duration: movementDuration,
-      ease: "power3.inOut",
-      onComplete: () => {
-        transitionTimer.current = window.setTimeout(() => {
-          setInitialCategory(category);
-          setView(nextView);
-          window.history.replaceState(null, "", nextView === "menu" ? `#${category}` : "#home");
+    requestAnimationFrame(() => {
+      if (nextView === "menu") {
+        const target = document.getElementById(category);
+        if (target) {
+          target.scrollIntoView({ block: "start" });
+        } else {
           window.scrollTo(0, 0);
-
-          requestAnimationFrame(() => {
-            gsap.to(curtainElement, {
-              xPercent: 102,
-              duration: movementDuration,
-              ease: "power3.inOut",
-              onComplete: finishTransition,
-            });
-          });
-        }, loaderHoldDuration);
-      },
+        }
+      } else {
+        window.scrollTo(0, 0);
+      }
     });
   };
 
@@ -564,17 +508,6 @@ export default function App() {
         <span className="footer-dot" />
         <span>View-only menu · Prices in ETB</span>
       </footer>
-      <div ref={curtain} className="page-curtain" aria-hidden="true">
-        <div className="page-loader">
-          <div className="loader-cup">
-            <div className="loader-cup-handle" />
-            <div className="loader-smoke one" />
-            <div className="loader-smoke two" />
-            <div className="loader-smoke three" />
-          </div>
-          <div className="loader-label">Loading...</div>
-        </div>
-      </div>
       {selected && <ProductModal item={selected} onClose={() => setSelected(null)} />}
     </>
   );
