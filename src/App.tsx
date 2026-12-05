@@ -12,6 +12,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { architecturalIcons } from "./components/ArchitecturalIcons";
 import { getMenu } from "./data/getMenu";
+import { useSiteContent } from "./hooks/useSiteContent";
+import { DEFAULT_CHAPTER_IMAGES, DEFAULT_HERO, DEFAULT_SHOP, type HeroConfig, type ShopConfig } from "./admin/data/defaults";
 import {
   images,
   type CategoryId,
@@ -149,7 +151,7 @@ function useOpenStatus() {
   useEffect(() => {
     const timer = window.setInterval(() => setOpen(calculate()), 60_000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [cmsContent.menu]);
   return open;
 }
 
@@ -409,7 +411,7 @@ function Hero({
       <section ref={hero} className="ceremony-hero">
         <img
           className="hero-background"
-          src="/images/ati-ceremony-hero.webp"
+          src={activeHero.heroImage || "/images/ati-ceremony-hero.webp"}
           alt=""
           aria-hidden="true"
           fetchPriority="high"
@@ -419,12 +421,12 @@ function Hero({
         <div className="hero-ember hero-ember--two" />
         <div className="hero-content">
           <div className="hero-medallion">
-            <img src={images.logo} alt="ATI Coffee" />
+            <img src={activeHero.logoImage || images.logo} alt="ATI Coffee" />
             <span className="medallion-ring" />
           </div>
           <p className="hero-overline">ADDIS ABABA · EST. 2024</p>
           <h1 className="hero-title">
-            <span>THIS IS ATI</span>
+            <span>{activeHero.headlineEn || "THIS IS ATI"}</span>
             <span className="am">አቲ ቡና</span>
           </h1>
           <p className="hero-tagline">From nature to your cup</p>
@@ -468,7 +470,7 @@ function Hero({
             >
               <img
                 className="category-entry-image"
-                src={images[category.id]}
+                src={chapterImages[category.id] || images[category.id]}
                 alt=""
                 aria-hidden="true"
                 loading="lazy"
@@ -997,10 +999,10 @@ function GuestSheet({
             <strong>{copy.map}</strong>
             <i>Alem Bank · Addis Ababa</i>
           </a>
-          <a href="https://www.tiktok.com/@aticoffee27" target="_blank" rel="noreferrer">
+          <a href={activeShop.tiktokUrl || "https://www.tiktok.com/@aticoffee27"} target="_blank" rel="noreferrer">
             <span>03</span>
             <strong>{copy.tiktok}</strong>
-            <i>@aticoffee27</i>
+            <i>{activeShop.tiktokUrl ? activeShop.tiktokUrl.replace(/^https?:\/\/(www\.)?tiktok\.com\//, "") : "@aticoffee27"}</i>
           </a>
         </div>
       </div>
@@ -1009,6 +1011,7 @@ function GuestSheet({
 }
 
 export default function App() {
+  const cmsContent = useSiteContent();
   const [categories, setCategories] = useState<MenuCategory[]>([]);
   const [language, setLanguage] = useState<Language>("en");
   const [guideOpen, setGuideOpen] = useState(false);
@@ -1026,7 +1029,13 @@ export default function App() {
   const copy = ui[language];
 
   useEffect(() => {
-    getMenu().then(setCategories);
+    getMenu().then((fallbackCats) => {
+      if (Array.isArray(cmsContent.menu) && cmsContent.menu.length > 0 && (cmsContent.menu[0] as MenuCategory)?.items) {
+        setCategories(cmsContent.menu as MenuCategory[]);
+      } else {
+        setCategories(fallbackCats);
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -1055,7 +1064,7 @@ export default function App() {
   if (!categories.length) {
     return (
       <div className="loading-shell" aria-label="Loading menu">
-        <img src={images.logo} alt="ATI Coffee" />
+        <img src={activeHero.logoImage || images.logo} alt="ATI Coffee" />
       </div>
     );
   }

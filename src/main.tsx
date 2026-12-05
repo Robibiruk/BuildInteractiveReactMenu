@@ -1,10 +1,13 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import App from "./App";
-import "./styles.css";
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import App from './App';
+import { AdminGate } from './admin/AdminGate';
+import './styles.css';
 
-createRoot(document.getElementById("root")!).render(
+const isAdminRoute = window.location.pathname.startsWith('/ati-ctrl-8k4m2p9x');
+
+createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
-  </StrictMode>,
+    {isAdminRoute ? <AdminGate /> : <App />}
+  </StrictMode>
 );
